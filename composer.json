@@ -1,0 +1,33 @@
+{
+  "name": "urgesta/craft-page-lock",
+  "description": "Password-protect front-end pages in Craft CMS by entry, section or URL pattern, with hashed passwords and no visitor data kept.",
+  "type": "craft-plugin",
+  "keywords": ["craft", "craftcms", "plugin", "password", "protected", "private"],
+  "license": "proprietary",
+  "authors": [{"name": "Urgesta AS"}],
+  "require": {
+    "php": ">=8.2",
+    "craftcms/cms": "^5.0.0"
+  },
+  "require-dev": {
+    "phpunit/phpunit": "^10.5 || ^11.0"
+  },
+  "autoload": {
+    "psr-4": {"urgesta\\pagelock\\": "src/"}
+  },
+  "autoload-dev": {
+    "psr-4": {"urgesta\\pagelock\\tests\\": "tests/"}
+  },
+  "extra": {
+    "handle": "urgesta-page-lock",
+    "name": "Page Lock",
+    "developer": "Urgesta AS",
+    "documentationUrl": "https://github.com/norwaychris1/craft-page-lock/blob/main/README.md",
+    "class": "urgesta\\pagelock\\Plugin",
+    "changelogUrl": "https://raw.githubusercontent.com/norwaychris1/craft-page-lock/main/CHANGELOG.md"
+  },
+  "support": {
+    "issues": "https://github.com/norwaychris1/craft-page-lock/issues",
+    "docs": "https://github.com/norwaychris1/craft-page-lock/blob/main/README.md"
+  }
+}

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="{{ craft.app.language|slice(0, 2) }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Password needed</title>
+  <style>
+    body{font:16px/1.5 system-ui,sans-serif;margin:0;display:grid;place-items:center;min-height:100vh;background:#f5f1e8;color:#1f2a44}
+    main{box-sizing:border-box;background:#fff;padding:2rem;border-radius:10px;max-width:22rem;width:calc(100% - 2rem);box-shadow:0 2px 12px #0001}
+    label{display:block;margin:.5rem 0 .25rem}
+    input[type=password]{width:100%;box-sizing:border-box;padding:.6rem;border:1px solid #9aa;border-radius:6px}
+    button{margin-top:1rem;padding:.6rem 1.2rem;border:0;border-radius:6px;background:#1f2a44;color:#fff;font:inherit;cursor:pointer}
+    .pagelock-error{color:#a11;font-weight:600;margin:.5rem 0}
+    input[aria-invalid=true]{border-color:#a11}
+    input:focus-visible,button:focus-visible{outline:3px solid #e8a317;outline-offset:2px}
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Password needed</h1>
+    <p>This page is private. Enter the password to continue.</p>
+    {% include 'urgesta-page-lock/_form.twig' %}
+  </main>
+</body>
+</html>

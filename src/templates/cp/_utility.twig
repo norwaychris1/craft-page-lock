@@ -1,0 +1,35 @@
+<p class="light">Every page a visitor needs a password for. Pages are found from the passwords you set: entry, section and URL pattern.</p>
+
+{% if pages|length %}
+  <table class="data fullwidth" id="pagelock-pages">
+    <thead>
+      <tr>
+        <th scope="col">{{ 'Page'|t('urgesta-page-lock') }}</th>
+        <th scope="col">{{ 'Address'|t('urgesta-page-lock') }}</th>
+        <th scope="col">{{ 'Site'|t('urgesta-page-lock') }}</th>
+        <th scope="col">{{ 'Locked by'|t('urgesta-page-lock') }}</th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for page in pages %}
+      <tr>
+        <td>{{ page.title }}</td>
+        <td><code>/{{ page.uri == '__home__' ? '' : page.uri }}</code></td>
+        <td>{{ page.site }}</td>
+        <td>{{ page.scope }}: <code>{{ page.target }}</code></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+{% else %}
+  <p>{{ 'No entry is locked yet.'|t('urgesta-page-lock') }}</p>
+{% endif %}
+
+{% if patterns|length or named|length %}
+  <h2>{{ 'Other rules'|t('urgesta-page-lock') }}</h2>
+  <ul>
+    {% for rule in patterns %}<li>URL pattern <code>{{ rule.target }}</code> (guards any page at that address, also ones that are not entries)</li>{% endfor %}
+    {% for rule in named %}<li>Name <code>{{ rule.target }}</code> (guards a block with <code>{{ '{% pagelock \'' ~ rule.target ~ '\' %}' }}</code>)</li>{% endfor %}
+  </ul>
+{% endif %}
+<p><a href="{{ url('urgesta-page-lock') }}">{{ 'Manage passwords'|t('urgesta-page-lock') }}</a></p>

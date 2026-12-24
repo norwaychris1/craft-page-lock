@@ -1,0 +1,84 @@
+{% extends '_layouts/cp.twig' %}
+{% import '_includes/forms.twig' as forms %}
+{% set title = 'Page Lock'|t('urgesta-page-lock') %}
+
+{% block content %}
+  <p class="light">A password for a whole section, a URL pattern or a name. A password for one entry is set on the entry, with the Page password field. When rules overlap, the entry wins, then the section, then the longest pattern.</p>
+
+  <h2>{{ 'Passwords'|t('urgesta-page-lock') }}</h2>
+  {% if rules|length %}
+    <table class="data fullwidth" id="pagelock-rules">
+      <thead><tr><th scope="col">{{ 'Guards'|t('urgesta-page-lock') }}</th><th scope="col">{{ 'What'|t('urgesta-page-lock') }}</th><th scope="col"><span class="visually-hidden">{{ 'Remove'|t('urgesta-page-lock') }}</span></th></tr></thead>
+      <tbody>
+      {% for rule in rules %}
+        <tr>
+          <td>{{ rule.scope }}</td>
+          <td><code>{{ rule.label }}</code></td>
+          <td>
+            <form method="post" accept-charset="UTF-8">
+              {{ csrfInput() }}
+              {{ actionInput('urgesta-page-lock/rules/delete') }}
+              {{ redirectInput('urgesta-page-lock') }}
+              <input type="hidden" name="id" value="{{ rule.id }}">
+              <button type="submit" class="btn small">{{ 'Remove'|t('urgesta-page-lock') }}</button>
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p>{{ 'No passwords yet. Add one below, or open an entry that has the Page password field.'|t('urgesta-page-lock') }}</p>
+  {% endif %}
+
+  <h2>{{ 'Add or change a password'|t('urgesta-page-lock') }}</h2>
+  <form method="post" accept-charset="UTF-8" id="pagelock-add">
+    {{ csrfInput() }}
+    {{ actionInput('urgesta-page-lock/rules/save') }}
+    {{ redirectInput('urgesta-page-lock') }}
+
+    {{ forms.selectField({
+      label: 'What it guards'|t('urgesta-page-lock'),
+      id: 'scope',
+      name: 'scope',
+      options: scopes,
+      toggle: true,
+      targetPrefix: 'scope-',
+    }) }}
+
+    <div id="scope-section">
+      {{ forms.selectField({
+        label: 'Section'|t('urgesta-page-lock'),
+        id: 'section',
+        name: 'section',
+        options: sections,
+      }) }}
+    </div>
+    <div id="scope-pattern" class="hidden">
+      {{ forms.textField({
+        label: 'URL pattern'|t('urgesta-page-lock'),
+        instructions: 'A path with * as a wildcard, for example members/*. It guards members and every page below it.'|t('urgesta-page-lock'),
+        id: 'pattern-target',
+        name: 'pattern',
+      }) }}
+    </div>
+    <div id="scope-named" class="hidden">
+      {{ forms.textField({
+        label: 'Name'|t('urgesta-page-lock'),
+        instructions: 'Used with the Twig tag, for example {% pagelock \'team\' %}.'|t('urgesta-page-lock'),
+        id: 'named-target',
+        name: 'name',
+      }) }}
+    </div>
+
+    {{ forms.passwordField({
+      label: 'Password'|t('urgesta-page-lock'),
+      id: 'password',
+      name: 'password',
+      required: true,
+      autocomplete: 'new-password',
+    }) }}
+
+    <button type="submit" class="btn submit">{{ 'Save password'|t('urgesta-page-lock') }}</button>
+  </form>
+{% endblock %}

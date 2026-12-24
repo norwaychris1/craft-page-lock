@@ -1,0 +1,43 @@
+{% import '_includes/forms.twig' as forms %}
+
+{{ forms.textField({
+  label: 'Lock page template'|t('urgesta-page-lock'),
+  instructions: 'A template in your site templates folder, shown to locked-out visitors. It gets ruleId, error, returnUrl and actionUrl, and can include the form with {% hook "pagelock-form" %}. Leave empty to use the built-in page.'|t('urgesta-page-lock'),
+  id: 'lockTemplate',
+  name: 'lockTemplate',
+  value: settings.lockTemplate,
+  errors: settings.getErrors('lockTemplate'),
+  disabled: 'lockTemplate' in overrides|keys,
+}) }}
+
+{{ forms.textField({
+  label: 'Hours an unlock lasts'|t('urgesta-page-lock'),
+  id: 'cookieHours',
+  name: 'cookieHours',
+  type: 'number',
+  value: settings.cookieHours,
+  errors: settings.getErrors('cookieHours'),
+  disabled: 'cookieHours' in overrides|keys,
+}) }}
+
+{{ forms.textField({
+  label: 'Wrong tries allowed'|t('urgesta-page-lock'),
+  id: 'maxTries',
+  name: 'maxTries',
+  type: 'number',
+  value: settings.maxTries,
+  errors: settings.getErrors('maxTries'),
+  disabled: 'maxTries' in overrides|keys,
+}) }}
+
+{{ forms.textField({
+  label: 'Minutes before trying again'|t('urgesta-page-lock'),
+  id: 'blockMinutes',
+  name: 'blockMinutes',
+  type: 'number',
+  value: settings.blockMinutes,
+  errors: settings.getErrors('blockMinutes'),
+  disabled: 'blockMinutes' in overrides|keys,
+}) }}
+
+<p class="light">Overrides can go in <code>config/urgesta-page-lock.php</code>. Passwords are managed with <code>php craft urgesta-page-lock/rules/set</code>.</p>

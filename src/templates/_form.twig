@@ -1,0 +1,9 @@
+<form method="post" action="{{ actionUrl }}" class="pagelock-form" novalidate>
+  {{ csrfInput() }}
+  <input type="hidden" name="ruleId" value="{{ ruleId }}">
+  <input type="hidden" name="returnUrl" value="{{ returnUrl }}">
+  {% if error %}<p class="pagelock-error" id="pagelock-error" role="alert">{{ error }}</p>{% endif %}
+  <label for="pagelock-password">Password</label>
+  <input id="pagelock-password" type="password" name="password" autocomplete="current-password" autofocus{% if error %} aria-invalid="true" aria-describedby="pagelock-error"{% endif %}>
+  <button type="submit">Unlock</button>
+</form>

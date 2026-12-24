@@ -1,0 +1,21 @@
+{% import '_includes/forms.twig' as forms %}
+
+<p class="light" id="{{ id }}-status">
+  {% if isSet %}A password is set on this page. Leave the box empty to keep it.{% else %}No password is set. This page is open to everyone.{% endif %}
+</p>
+
+{{ forms.passwordField({
+  id: id,
+  name: name ~ '[password]',
+  autocomplete: 'new-password',
+  instructions: 'Type a new password to lock this page, or to change it. The password is stored as a hash and is never shown again.'|t('urgesta-page-lock'),
+}) }}
+
+{% if isSet %}
+  {{ forms.checkboxField({
+    id: id ~ '-remove',
+    name: name ~ '[remove]',
+    label: 'Remove the password and open this page'|t('urgesta-page-lock'),
+    value: 1,
+  }) }}
+{% endif %}
