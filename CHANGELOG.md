@@ -1,5 +1,11 @@
 # Release Notes for Page Lock, for Craft
 
+## 1.0.1 - 2026-12-25
+
+### Fixed
+- The Protected pages utility no longer shows the URL pattern and name rules, or the link to Manage passwords, to a user who is not an admin. Before, an editor who could not open a section still saw its URL pattern in the list, and the link led to a 403 page. The list of locked entries is unchanged: it still shows only the entries the user may view.
+- The plugin's tests can now run on MySQL, MariaDB or PostgreSQL as well as SQLite (set `URGESTA_TEST_DSN`).
+
 ## 1.0.0 - 2026-12-24
 
 ### Added

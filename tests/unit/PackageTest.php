@@ -76,4 +76,19 @@ class PackageTest extends TestCase
             $this->assertFileExists($this->root() . '/screenshots/' . $f);
         }
     }
+
+    public function testUtilityShowsRulesAndManageLinkToAdminsOnly(): void
+    {
+        $twig = file_get_contents($this->root() . '/src/templates/cp/_utility.twig');
+        $this->assertStringContainsString('currentUser.admin', $twig);
+        // Both the pattern and name list and the Manage passwords link sit behind the admin check.
+        $this->assertMatchesRegularExpression("/pagelockAdmin and \(patterns\|length or named\|length\)/", $twig);
+        $this->assertMatchesRegularExpression("/\{% if pagelockAdmin %\}\s*<p><a href=\"\{\{ url\('urgesta-page-lock'\) \}\}\"/", $twig);
+    }
+
+    public function testRulesControllerStaysAdminOnly(): void
+    {
+        $php = file_get_contents($this->root() . '/src/controllers/RulesController.php');
+        $this->assertStringContainsString('requireAdmin(false)', $php);
+    }
 }

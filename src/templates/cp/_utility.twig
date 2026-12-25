@@ -25,11 +25,14 @@
   <p>{{ 'No entry is locked yet.'|t('urgesta-page-lock') }}</p>
 {% endif %}
 
-{% if patterns|length or named|length %}
+{% set pagelockAdmin = currentUser and currentUser.admin %}
+{% if pagelockAdmin and (patterns|length or named|length) %}
   <h2>{{ 'Other rules'|t('urgesta-page-lock') }}</h2>
   <ul>
     {% for rule in patterns %}<li>URL pattern <code>{{ rule.target }}</code> (guards any page at that address, also ones that are not entries)</li>{% endfor %}
     {% for rule in named %}<li>Name <code>{{ rule.target }}</code> (guards a block with <code>{{ '{% pagelock \'' ~ rule.target ~ '\' %}' }}</code>)</li>{% endfor %}
   </ul>
 {% endif %}
+{% if pagelockAdmin %}
 <p><a href="{{ url('urgesta-page-lock') }}">{{ 'Manage passwords'|t('urgesta-page-lock') }}</a></p>
+{% endif %}
