@@ -45,10 +45,23 @@ class RuleMatcher
         return $best;
     }
 
+    /**
+     * Names and patterns ignore capital letters and accents. MySQL 8 and MariaDB keep "Members" and "members",
+     * or "Café" and "cafe", as one rule (their text columns ignore case and accents), so matching has to ignore
+     * them too, on every database. An exact match still wins, so on PostgreSQL, where "Members" and "members"
+     * can be two rules, each name keeps its own password.
+     */
     public static function named(array $rules, string $name): ?array
     {
         foreach ($rules as $rule) {
-            if ($rule['scope'] === 'named' && $rule['target'] === $name) {
+            if ($rule['scope'] === 'named' && (string)$rule['target'] === $name) {
+                return $rule;
+            }
+        }
+
+        $key = self::fold($name);
+        foreach ($rules as $rule) {
+            if ($rule['scope'] === 'named' && self::fold((string)$rule['target']) === $key) {
                 return $rule;
             }
         }
@@ -58,17 +71,30 @@ class RuleMatcher
 
     public static function patternMatches(string $pattern, string $path): bool
     {
-        $pattern = self::cleanPath($pattern);
-        $path = self::cleanPath($path);
+        $pattern = self::fold(self::cleanPath($pattern));
+        $path = self::fold(self::cleanPath($path));
 
         // "members/*" guards the members page itself as well as everything below it.
         if (str_ends_with($pattern, '/*') && $path === substr($pattern, 0, -2)) {
             return true;
         }
 
-        $regex = '~^' . str_replace('\*', '.*', preg_quote($pattern, '~')) . '$~';
+        $regex = '~^' . str_replace('\*', '.*', preg_quote($pattern, '~')) . '$~u';
 
         return (bool)preg_match($regex, $path);
+    }
+
+    /** Lower case without accents, the way MySQL 8's utf8mb4_0900_ai_ci compares: "Café" and "CAFE" give "cafe". */
+    public static function fold(string $text): string
+    {
+        if (class_exists(\Normalizer::class)) {
+            $decomposed = \Normalizer::normalize($text, \Normalizer::FORM_D);
+            if (is_string($decomposed)) {
+                $text = (string)preg_replace('~\p{Mn}+~u', '', $decomposed);
+            }
+        }
+
+        return mb_strtolower($text, 'UTF-8');
     }
 
     /** Leading and trailing slashes do not matter: "/news/" and "news" are the same page. */

@@ -62,4 +62,36 @@ class RulesTest extends DbTestCase
         $this->assertFalse($this->rules()->remove($id));
         $this->assertNull($this->rules()->find($id));
     }
+
+    public function testNameAndPatternRulesWorkWhateverTheCapitalLetters(): void
+    {
+        // MySQL and MariaDB treat "Members" and "members" as one stored rule, PostgreSQL as two.
+        // Either way the page guarded as 'members' must have a rule, and /Members/page must be guarded.
+        $rules = $this->rules();
+        $rules->save('named', 'Members', 'first-pass');
+        $rules->save('named', 'members', 'second-pass');
+        $rules->save('pattern', 'Club/*', 'club-pass');
+        $rules->save('pattern', 'club/*', 'club-pass-2');
+        $all = $rules->all();
+        $this->assertNotNull(\urgesta\pagelock\services\RuleMatcher::named($all, 'members'));
+        $this->assertNotNull(\urgesta\pagelock\services\RuleMatcher::named($all, 'MEMBERS'));
+        $this->assertNotNull(\urgesta\pagelock\services\RuleMatcher::match($all, null, null, 'club/page'));
+        $this->assertNotNull(\urgesta\pagelock\services\RuleMatcher::match($all, null, null, 'Club/page'));
+        $this->assertNotNull(\urgesta\pagelock\services\RuleMatcher::match($all, null, null, 'CLUB'));
+    }
+
+    public function testNameAndPatternRulesWorkWhateverTheAccents(): void
+    {
+        // MySQL 8's utf8mb4_0900_ai_ci also ignores accents: "Café" and "cafe" are one stored rule there.
+        // Whichever spelling was kept, the page guarded with either spelling must have a rule.
+        $rules = $this->rules();
+        $rules->save('named', 'Café', 'first-pass');
+        $rules->save('named', 'cafe', 'second-pass');
+        $rules->save('pattern', 'Über/*', 'pass');
+        $all = $rules->all();
+        $this->assertNotNull(\urgesta\pagelock\services\RuleMatcher::named($all, 'cafe'));
+        $this->assertNotNull(\urgesta\pagelock\services\RuleMatcher::named($all, 'CAFÉ'));
+        $this->assertNotNull(\urgesta\pagelock\services\RuleMatcher::match($all, null, null, 'uber/page'));
+        $this->assertNotNull(\urgesta\pagelock\services\RuleMatcher::match($all, null, null, 'ÜBER'));
+    }
 }

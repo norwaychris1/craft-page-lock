@@ -93,4 +93,29 @@ class GateTest extends TestCase
         $this->assertStringNotContainsString('letmein', $cookie);
         $this->assertStringNotContainsString($hash, $cookie);
     }
+
+    public function testConsoleRequestHasNoCookiesAndUnlocksNothing(): void
+    {
+        // GraphQL run from a console command or a queue job: Craft's console request has no getCookies().
+        if (!class_exists(\Craft::class, false)) {
+            $craft = dirname((new \ReflectionClass(\yii\BaseYii::class))->getFileName(), 3) . '/craftcms/cms/src/Craft.php';
+            if (!is_file($craft)) {
+                $this->markTestSkipped('craftcms/cms is needed for this test.');
+            }
+            require_once $craft;
+        }
+        $before = \Craft::$app;
+        \Craft::$app = new class {
+            public function getRequest(): \craft\console\Request
+            {
+                return new \craft\console\Request();
+            }
+        };
+        try {
+            $rule = ['id' => 3, 'scope' => 'named', 'target' => 'team', 'passwordHash' => 'hash3'];
+            $this->assertFalse($this->gate()->hasValidCookie($rule));
+        } finally {
+            \Craft::$app = $before;
+        }
+    }
 }

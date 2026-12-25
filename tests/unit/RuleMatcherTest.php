@@ -68,4 +68,21 @@ class RuleMatcherTest extends TestCase
         $this->assertSame(5, RuleMatcher::named($this->rules(), 'team')['id']);
         $this->assertNull(RuleMatcher::named($this->rules(), 'nope'));
     }
+
+    public function testExactNameWinsWhenTwoRulesDifferOnlyInCapitals(): void
+    {
+        // PostgreSQL can keep "Members" and "members" as two rules; each name keeps its own rule.
+        $rules = [
+            ['id' => 1, 'scope' => 'named', 'target' => 'Members', 'passwordHash' => 'h'],
+            ['id' => 2, 'scope' => 'named', 'target' => 'members', 'passwordHash' => 'h'],
+        ];
+        $this->assertSame(1, RuleMatcher::named($rules, 'Members')['id']);
+        $this->assertSame(2, RuleMatcher::named($rules, 'members')['id']);
+        $this->assertSame(1, RuleMatcher::named($rules, 'MEMBERS')['id']);
+    }
+
+    public function testPathThatIsNotValidUtf8IsStillGuarded(): void
+    {
+        $this->assertNotNull(RuleMatcher::match($this->rules(), null, null, "members/\xFFpage"));
+    }
 }

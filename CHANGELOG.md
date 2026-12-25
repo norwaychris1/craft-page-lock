@@ -1,5 +1,11 @@
 # Release Notes for Page Lock, for Craft
 
+## 1.0.2 - 2026-12-25
+
+### Fixed
+- Name rules and URL pattern rules now ignore capital letters and accents when they are matched. MySQL 8 and MariaDB keep "Members" and "members", or "Café" and "cafe", as one rule, so saving "members" after "Members" only changed the password of "Members", and `{% pagelock 'members' %}` was left with no rule and the page open. A pattern such as `Club/*` also did not guard `club/page`. Names and patterns now match the same way on every database, and an exact match still wins where PostgreSQL keeps two rules.
+- A GraphQL query run from a console command or a queue job no longer stops with "Calling unknown method: craft\console\Request::getCookies()". Such a query has no unlock cookie, so guarded entries stay hidden from it.
+
 ## 1.0.1 - 2026-12-25
 
 ### Fixed

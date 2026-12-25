@@ -162,7 +162,12 @@ class Gate extends Component
     private function requestCookies(): array
     {
         $out = [];
-        foreach (Craft::$app->getRequest()->getCookies() as $cookie) {
+        $request = Craft::$app->getRequest();
+        if (!$request instanceof \yii\web\Request) {
+            // A GraphQL query run from a console command or a queue job has no cookies, so nothing is unlocked.
+            return $out;
+        }
+        foreach ($request->getCookies() as $cookie) {
             if (str_starts_with($cookie->name, self::COOKIE_PREFIX)) {
                 $out[$cookie->name] = (string)$cookie->value;
             }
